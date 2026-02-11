@@ -1,0 +1,73 @@
+variables:
+  GIT_STRATEGY: clone
+
+stages:
+  - build
+  - deploy 
+
+build_production:
+  extends:
+    - .build_template
+    - .environment_production
+
+build_stage:
+  extends:
+    - .build_template
+    - .environment_stage
+
+deploy_production:
+  extends:
+    - .deploy_template
+    - .environment_production
+
+deploy_stage:
+  extends:
+    - .deploy_template
+    - .environment_stage
+
+.configureSSHAgent: &configureSSHAgent |-
+  eval $(ssh-agent -s)
+  echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+  mkdir -p ~/.ssh
+  chmod 700 ~/.ssh
+  echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
+
+.build_template:
+  stage: build
+  image: shopware/development:8.3-node-20.10-composer-2
+  script:
+    - echo "${target}"
+    - composer config bearer.packages.shopware.com $SHOPWARE_STORE_TOKEN
+    - composer install --no-interaction --optimize-autoloader --no-suggest
+  resource_group: $CI_COMMIT_REF_NAME
+  artifacts:
+    paths:
+      - vendor/
+      - composer.lock
+    expire_in: 1 day
+
+.deploy_template:
+  stage: deploy
+  image: shopware/development:8.3-node-20.10-composer-2
+  before_script:
+    - *configureSSHAgent
+  script:
+    - rm .gitlab-ci.yml
+    - ./vendor/bin/dep deploy env=${target}
+  resource_group: $CI_COMMIT_REF_NAME
+
+.environment_production:
+  variables:
+    target: production
+  environment:
+    name: production
+  only:
+    - main
+
+.environment_stage:
+  variables:
+    target: stage
+  environment:
+    name: stage
+  only:
+    - stage

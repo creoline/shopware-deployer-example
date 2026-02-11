@@ -1,0 +1,34 @@
+hosts:
+  master_app1:
+    hostname: x.x.x.x
+    remote_user: deployer
+    deploy_path: /var/www/www.domain.com
+    writable_mode: chmod
+    labels:
+      env: production
+      type: main
+  master_app2:
+    hostname: x.x.x.x
+    remote_user: deployer
+    deploy_path: /var/www/www.domain.com
+    writable_mode: chmod
+    labels:
+      env: production
+      type: slave
+
+  stage_app1:
+    hostname: x.x.x.x
+    remote_user: deployer
+    deploy_path: /var/www/stage.domain.com
+    writable_mode: chmod
+    labels:
+      env: stage
+      type: main
+  stage_app2:
+    hostname: x.x.x.x
+    remote_user: deployer
+    deploy_path: /var/www/stage.domain.com
+    writable_mode: chmod
+    labels:
+      env: stage
+      type: slave
