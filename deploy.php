@@ -24,7 +24,6 @@ set('default_timeout', 3600);
 // These files are shared among all releases
 set('shared_files', [
     '.env.local',
-    'install.lock',
     'public/.htaccess',
     'auth.json',
 ]);
